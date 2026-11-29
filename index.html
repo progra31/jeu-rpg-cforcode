@@ -67,10 +67,10 @@ kbd{display:inline-block;background:#e8f3e0;color:#10140f;border:2px solid #000;
    <p>Un petit RPG en pixels. Aide les villageois, écrase les bugs, ramasse des trésors.</p><p class="blink">★ CHOISIS UNE OPTION ★</p>
    <div class="row"><button class="btn" id="bc">Continuer</button><button class="btn" id="bn">Nouvelle partie</button></div>
    <div id="ctl"><span><kbd>←↑↓→</kbd> 🏃 Bouger<br><small>ou W/Z A S D</small></span><span><kbd>E</kbd> 💬 Parler / Boutique</span><span><kbd>Espace</kbd> ⚔️ Attaquer</span><span><kbd>H</kbd> 🧪 Boire une potion</span><span><kbd>I</kbd> 🎒 Sac</span><span><kbd>Q</kbd> 📜 Quêtes</span><span><kbd>Échap</kbd> ⏸ Menu</span></div>
-   <div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button></div>
+   <div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button><button class="btn sm" data-x="c">Code à copier</button></div>
    <button class="btn red sm" id="br">Effacer la sauvegarde</button>
   </div>
-  <div class="ov" id="pause"><h2>Pause</h2><div class="row"><button class="btn" id="pr">Reprendre</button><button class="btn" id="pt">Menu principal</button><button class="btn red" id="px">Réinitialiser</button></div><div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button></div><p style="font-size:8px">Ta partie est sauvegardée automatiquement.</p></div>
+  <div class="ov" id="pause"><h2>Pause</h2><div class="row"><button class="btn" id="pr">Reprendre</button><button class="btn" id="pt">Menu principal</button><button class="btn red" id="px">Réinitialiser</button></div><div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button><button class="btn sm" data-x="c">Code à copier</button></div><p style="font-size:8px">Ta partie est sauvegardée automatiquement.</p></div>
   <div class="ov" id="panel"></div>
  </div>
  <div id="pad"><div id="dp"><i></i><button data-k="ArrowUp">▲</button><i></i><button data-k="ArrowLeft">◀</button><i></i><button data-k="ArrowRight">▶</button><i></i><button data-k="ArrowDown">▼</button><i></i></div><div id="ab"><button id="pb">B</button><button id="pa">A</button></div></div>
@@ -112,9 +112,10 @@ arm($("br"),reset);arm($("px"),reset);
 let dl;const getDl=async()=>{try{return dl||(dl=await window.claude.use("downloads"))}catch(e){return null}};
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=async()=>{
  if(b.dataset.x=="i")return $("fi").click();
+ if(b.dataset.x=="c")return codePanel();
  const cur=mode=="title"?load():S;if(!cur)return toast("Aucune sauvegarde à exporter.");
- const d=await getDl();if(!d)return toast("Téléchargement indisponible ici.");
- try{await d.save({filename:"cforcode-adventure-sauvegarde.json",data:JSON.stringify({game:"cforcode-adventure",save:cur},null,1)});toast("Sauvegarde exportée !")}catch(e){if(!e||e.code!="declined")toast("Export impossible.")}});
+ const d=await getDl();if(!d){toast("Téléchargement indisponible ici : utilise le code à copier.");return codePanel()}
+ try{await d.save({filename:"cforcode-adventure-sauvegarde.json",data:JSON.stringify({game:"cforcode-adventure",save:cur},null,1)});toast("Sauvegarde exportée !")}catch(e){if(e&&e.code=="declined")return;toast("Export impossible ("+(e&&e.code||"erreur")+"). Utilise le code à copier.");codePanel()}});
 $("fi").onchange=e=>{const fl=e.target.files[0];e.target.value="";if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result),s=o&&o.save||o;if(!s||s.v!=1||typeof s.x!="number"||typeof s.y!="number"||typeof s.lv!="number"||typeof s.inv!="object"||typeof s.q!="object")throw 0;const f0=fresh(),n={...f0,...s,inv:{...f0.inv,...s.inv},q:{...f0.q,...s.q}};if(!Array.isArray(n.taken))n.taken=[];if(!Array.isArray(n.dead))n.dead=[];n.hp=Math.max(1,Math.min(n.hp|0,8+n.lv*2));if(box(n.x,n.y,10,10)){n.x=28*T+3;n.y=21*T+3}start(n);toast("Sauvegarde importée !")}catch(x){toast("Fichier de sauvegarde invalide.")}};rd.readAsText(fl)};
 $("pr").onclick=()=>{mode="play";ov(null)};$("pt").onclick=()=>{save();toTitle()};
 const pause=()=>{if(mode=="play"){mode="pause";ov("pause")}else if(mode=="pause"||mode=="panel"){mode="play";ov(null)}};
@@ -129,6 +130,11 @@ function shop(){mode="panel";inv="s";const I=S.inv,p=$("panel");
  p.innerHTML="<h3>Boutique</h3><div class='it'><span>🪙 Ton or</span><b>"+S.gold+"</b></div><p style='font-size:8px'>L’épée de feu demande l’épée de fer.</p>"+L.map((l,i)=>`<div class="it"><span>${l[0]}</span><button class="btn sm" data-b="${i}" ${l[2]&&S.gold>=l[1]?"":"disabled"}>${l[2]?l[1]+" or":"Acheté"}</button></div>`).join("")+'<div class="row"><button class="btn sm" id="cl">Fermer</button></div>';
  ov("panel");$("cl").onclick=()=>{mode="play";ov(null)};
  p.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const l=L[b.dataset.b];if(l[2]&&S.gold>=l[1]){S.gold-=l[1];l[3]();toast("Achat réussi !");hud();save();shop()}})}
+function codePanel(){const back=mode,cur=back=="title"?load():S,txt=cur?JSON.stringify({game:"cforcode-adventure",save:cur}):"";mode="panel";inv="c";const p=$("panel");
+ p.innerHTML='<h3>Code de sauvegarde</h3><p style="font-size:8px">Copie ce code et garde-le dans un fichier texte ou un message. Pour restaurer : colle-le ici, puis Importer ce code.</p><textarea id="ct" style="width:100%;height:120px;box-sizing:border-box;font:10px monospace;background:#0d1020;color:#e8f3e0;border:2px solid #e8f3e0"></textarea><div class="row"><button class="btn sm" id="cc">Copier</button><button class="btn sm" id="ci">Importer ce code</button><button class="btn sm" id="cl">Fermer</button></div>';
+ $("ct").value=txt;ov("panel");$("cl").onclick=()=>{mode=back;ov(back=="play"?null:back)};
+ $("cc").onclick=async()=>{try{await navigator.clipboard.writeText($("ct").value);toast("Code copié !")}catch(e){$("ct").select();toast("Code sélectionné : fais Ctrl+C")}};
+ $("ci").onclick=()=>{const v=$("ct").value.trim();if(!v)return toast("Colle d’abord un code.");$("fi").onchange({target:{files:[new Blob([v])],value:""}})}}
 function potion(){if(S.inv.potion>0&&S.hp<maxHp()){S.inv.potion--;S.hp=Math.min(maxHp(),S.hp+6);toast("+6 PV");hud();save()}}
 // ---- dialogue ----
 function say(n,lines,done){dlg={n,lines,i:0,done};mode="dlg";$("dlg").classList.add("on");show()}
@@ -162,7 +168,7 @@ function act(){if(mode=="dlg")return next();if(mode!="play")return;const cx=S.x+
 function hit(){if(mode!="play"||atk>0)return;atk=.28}
 $("pa").onpointerdown=e=>{e.preventDefault();act()};$("pb").onpointerdown=e=>{e.preventDefault();hit()};
 document.querySelectorAll("#dp button").forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=1},off=()=>keys[k]=0;b.onpointerdown=on;b.onpointerup=off;b.onpointerleave=off;b.onpointercancel=off});
-addEventListener("keydown",e=>{const k=e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k))e.preventDefault();keys[k]=1;
+addEventListener("keydown",e=>{if(e.target.tagName=="TEXTAREA")return;const k=e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k))e.preventDefault();keys[k]=1;
  if(k=="e"||k=="E"||k=="Enter")act();else if(k==" "||k=="j")hit();else if(k=="h")potion();else if(k=="i")panel("i");else if(k=="q")panel("q");else if(k=="Escape")pause()});
 addEventListener("keyup",e=>keys[e.key]=0);
 addEventListener("blur",()=>keys={});
@@ -223,4 +229,42 @@ function fit(){const w=$("wrap"),s=Math.max(1,Math.min((w.clientWidth-6)/320,(w.
 addEventListener("resize",fit);fit();new ResizeObserver(fit).observe($("wrap"));
 world();toTitle();requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script><!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body></html>

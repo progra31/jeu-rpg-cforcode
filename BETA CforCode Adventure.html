@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CforCode Adventure</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+:root{--bg:#e4efdc;--panel:#fbfff6;--ink:#1d2a22;--line:#1d2a22;--acc:#2f9e5b;--hp:#d8453a;--xp:#3b82d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12182a;--panel:#1c2540;--ink:#e8f3e0;--line:#e8f3e0;--acc:#5fd68a;--hp:#ff6b5e;--xp:#5aa7ff}}
+:root[data-theme="dark"]{--bg:#12182a;--panel:#1c2540;--ink:#e8f3e0;--line:#e8f3e0;--acc:#5fd68a;--hp:#ff6b5e;--xp:#5aa7ff}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Press Start 2P","Courier New",monospace;font-size:9px;line-height:1.6}
+#app{max-width:780px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box}
+#hud{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--panel);border:3px solid var(--line);padding:8px}
+.bar{display:inline-block;width:70px;height:10px;border:2px solid var(--line);vertical-align:middle;background:#0002}
+.bar i{display:block;height:100%;width:0}
+#hpb i{background:var(--hp)}#xpb i{background:var(--xp)}
+#hud .sp{flex:1}
+button{font:inherit;cursor:pointer}
+.btn{font-size:10px;padding:10px 14px;background:var(--acc);color:#0c1a10;border:3px solid #0c1a10;box-shadow:3px 3px 0 #0c1a10}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0c1a10}
+.btn.red{background:var(--hp);color:#fff}.btn.sm{padding:6px 8px;font-size:8px}
+.btn:focus-visible{outline:3px solid var(--xp);outline-offset:2px}
+#sv{opacity:0;transition:opacity .4s}
+#wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{image-rendering:pixelated;border:3px solid var(--line);background:#000;display:block}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,12,24,.86);color:#e8f3e0;text-align:center;padding:12px;z-index:5;overflow:auto}
+.ov.on{display:flex}
+#panel{background:rgba(8,12,24,.94);align-items:stretch;justify-content:flex-start;text-align:left}
+#title h1{font-size:clamp(16px,5vw,30px);margin:0;color:#ffd24d;text-shadow:3px 3px 0 #b8412f;line-height:1.3}
+#title h1 b{color:#5fd68a;text-shadow:3px 3px 0 #1a5a35}
+#title p{margin:0;max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.it{display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed #ffffff44;padding:6px 0}
+#dlg{position:absolute;left:8px;right:8px;bottom:8px;background:var(--panel);border:3px solid var(--line);padding:10px;display:none;z-index:4;cursor:pointer}
+#dlg.on{display:block}#dn{color:var(--acc);margin-bottom:6px}#dh{text-align:right;opacity:.7;font-size:8px}
+#toast{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#ffd24d;color:#1a1a1a;border:3px solid #1a1a1a;padding:6px 10px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;text-align:center}
+#pad{display:none;justify-content:space-between;align-items:center;padding:0 6px}
+@media (pointer:coarse){#pad{display:flex}}
+#dp{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:2px}
+#dp button,#ab button{background:var(--panel);color:var(--ink);border:3px solid var(--line);font-size:14px;touch-action:none;user-select:none}
+#ab{display:flex;gap:12px}#ab button{width:58px;height:58px;border-radius:50%}
+#wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+canvas{filter:contrast(1.1) saturate(.9);box-shadow:6px 6px 0 var(--line)}
+canvas.gb{filter:grayscale(1) sepia(1) hue-rotate(45deg) saturate(2.4) contrast(1.15) brightness(.95)}
+#hud{box-shadow:4px 4px 0 var(--line)}
+#ctl{display:grid;grid-template-columns:repeat(2,auto);gap:8px 18px;text-align:left;font-size:8px;line-height:1.8}
+kbd{display:inline-block;background:#e8f3e0;color:#10140f;border:2px solid #000;border-bottom-width:4px;padding:1px 5px;font:inherit;font-size:8px}
+#ctl small{opacity:.7}.btn:disabled{opacity:.45;cursor:not-allowed}
+.blink{animation:bl 1s steps(2) infinite;color:#ffd24d}@keyframes bl{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}}
+</style></head><body>
+<div id="app">
+ <div id="hud">
+  <span>⭐ NV <b id="lv">1</b></span>
+  <span>❤️ PV <span class="bar" id="hpb"><i></i></span> <span id="hpt"></span></span>
+  <span>✨ XP <span class="bar" id="xpb"><i></i></span></span>
+  <span>🪙 Or <b id="gd">0</b></span>
+  <span class="sp"></span><span id="sv">Sauvé</span>
+  <button class="btn sm" id="bi">🎒 Sac</button><button class="btn sm" id="bq">📜 Quêtes</button><button class="btn sm" id="bs">🖥️ Écran</button><button class="btn sm" id="bm">⏸ Menu</button>
+ </div>
+ <div id="wrap">
+  <canvas id="c" width="320" height="240"></canvas>
+  <div id="toast"></div><input type="file" id="fi" accept=".json,application/json" hidden>
+  <div id="dlg"><div id="dn"></div><div id="dt"></div><div id="dh">E / toucher ▼</div></div>
+  <div class="ov on" id="title">
+   <h1>C<b>for</b>Code<br>Adventure</h1>
+   <p>Un petit RPG en pixels. Aide les villageois, écrase les bugs, ramasse des trésors.</p><p class="blink">★ CHOISIS UNE OPTION ★</p>
+   <div class="row"><button class="btn" id="bc">Continuer</button><button class="btn" id="bn">Nouvelle partie</button></div>
+   <div id="ctl"><span><kbd>←↑↓→</kbd> 🏃 Bouger<br><small>ou W/Z A S D</small></span><span><kbd>E</kbd> 💬 Parler / Boutique</span><span><kbd>Espace</kbd> ⚔️ Attaquer</span><span><kbd>H</kbd> 🧪 Boire une potion</span><span><kbd>I</kbd> 🎒 Sac</span><span><kbd>Q</kbd> 📜 Quêtes</span><span><kbd>Échap</kbd> ⏸ Menu</span></div>
+   <div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button></div>
+   <button class="btn red sm" id="br">Effacer la sauvegarde</button>
+  </div>
+  <div class="ov" id="pause"><h2>Pause</h2><div class="row"><button class="btn" id="pr">Reprendre</button><button class="btn" id="pt">Menu principal</button><button class="btn red" id="px">Réinitialiser</button></div><div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button></div><p style="font-size:8px">Ta partie est sauvegardée automatiquement.</p></div>
+  <div class="ov" id="panel"></div>
+ </div>
+ <div id="pad"><div id="dp"><i></i><button data-k="ArrowUp">▲</button><i></i><button data-k="ArrowLeft">◀</button><i></i><button data-k="ArrowRight">▶</button><i></i><button data-k="ArrowDown">▼</button><i></i></div><div id="ab"><button id="pb">B</button><button id="pa">A</button></div></div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),T=16,W=56,H=40,KEY="cforcode_adventure_save_v2";
+const cv=$("c"),g=cv.getContext("2d"),SOL={1:1,2:1,4:1};
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// ---- world ----
+const NPC=[{id:"elder",n:"Ancien Bit",x:26,y:18,c:"#8e44ad"},{id:"smith",n:"Forgeronne Ada",x:9,y:9,c:"#e67e22"},{id:"fisher",n:"Pêcheur Ray",x:35,y:24,c:"#2980b9"},{id:"mage",n:"Mage Lia",x:12,y:33,c:"#16a085"},{id:"guard",n:"Garde Tom",x:44,y:9,c:"#c0392b"},{id:"shop",n:"Marchand Pixel",x:30,y:22,c:"#f1c40f"}];
+const ITM=[["m1","mushroom",6,26],["m2","mushroom",42,10],["m3","mushroom",14,36],["m4","mushroom",20,6],["m5","mushroom",52,24],["s1","semicolon",53,29],["k1","crystal",4,4],["k2","crystal",26,36],["k3","crystal",52,12],["k4","crystal",40,22],["k5","crystal",16,22],["c1","coin",10,18],["c2","coin",34,10],["c3","coin",2,37],["c4","coin",53,36],["c5","coin",19,31],["c6","coin",44,14],["c7","coin",30,28],["c8","coin",12,22],["c9","coin",48,2],["c10","coin",24,12],["p1","potion",40,6],["p2","potion",3,26],["p3","potion",33,37],["p4","potion",52,20],["g1","gear",3,12],["g2","gear",15,26],["g3","gear",33,32],["g4","gear",53,34],["g5","gear",24,36],["g6","gear",37,12]].map(a=>({id:a[0],t:a[1],x:a[2],y:a[3]}));
+const BUGS=[["b1",10,24],["b2",40,12],["b3",50,18],["b4",18,8],["b5",4,16],["b6",30,36],["b7",44,22],["b8",14,34],["b9",20,28],["b10",52,30],["b11",38,4],["b12",12,12],["b13",26,6],["b14",46,37],["boss",51,4,1],["drag",52,37,2]].map(a=>({id:a[0],x:a[1],y:a[2],boss:a[3]}));
+const map=[],r=rng(7);
+for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){const v=r();map[y][x]=(x==0||y==0||x==W-1||y==H-1||v<.1)?1:v<.2?5:0}}
+const rect=(a,b,c,d,t)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)map[y][x]=t};
+rect(1,20,54,20,3);rect(28,1,28,38,3);rect(36,25,50,34,2);
+[[22,15],[33,15],[6,6],[45,6],[8,30]].forEach(([x,y])=>{rect(x-1,y-1,x+3,y+3,0);rect(x,y,x+2,y+1,4);rect(x+1,y+2,x+1,y+3,3)});
+const clr=(x,y)=>{for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const a=x+i,b=y+j;if(a>0&&b>0&&a<W-1&&b<H-1&&map[b][a]==1)map[b][a]=0}};
+[...NPC,...ITM,...BUGS].forEach(e=>clr(e.x,e.y));rect(27,19,29,21,3);
+// ---- state ----
+const fresh=()=>({v:1,x:28*T+3,y:21*T+3,d:"d",hp:10,xp:0,lv:1,gold:0,inv:{mushroom:0,semicolon:0,potion:1,sword:0,crystal:0,gear:0,iron:0,fire:0,boots:0,heart:0},q:{mush:0,bug:0,semi:0,boss:0,cry:0,guard:0,gear:0,hunt:0,drag:0},bugs:0,tk:0,k5:0,k6:0,win:0,taken:[],dead:[]});
+let S=fresh(),E=[],RS=[],mode="title",dlg=null,atk=0,inv=0,keys={},tt=0,toastT=0;
+const maxHp=()=>8+S.lv*2+4*S.inv.heart,atkPow=()=>1+S.inv.sword+S.inv.iron+2*S.inv.fire+((S.lv-1)>>1);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const s=$("sv");s.style.opacity=1;setTimeout(()=>s.style.opacity=0,900)}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v==1){const f=fresh();return{...f,...s,inv:{...f.inv,...s.inv},q:{...f.q,...s.q}}}}catch(e){}return null};
+const mk=b=>({id:b.id,boss:b.boss,x:b.x*T+2,y:b.y*T+2,hp:b.boss==2?40:b.boss?15:3,mh:b.boss==2?40:b.boss?15:3,wt:0,wx:0,wy:0});const world=()=>{E=BUGS.filter(b=>!(b.boss&&S.dead.includes(b.id))).map(mk);RS=[];atk=0;inv=0;dlg=null};
+const toast=t=>{const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2200)};
+const gain=n=>{S.xp+=n;while(S.xp>=S.lv*20){S.xp-=S.lv*20;S.lv++;S.hp=maxHp();toast("Niveau supérieur ! NV "+S.lv)}};
+const hud=()=>{$("lv").textContent=S.lv;$("gd").textContent=S.gold;$("hpt").textContent=S.hp+"/"+maxHp();$("hpb").firstChild.style.width=S.hp/maxHp()*100+"%";$("xpb").firstChild.style.width=S.xp/(S.lv*20)*100+"%"};
+// ---- screens ----
+const ov=id=>{["title","pause","panel"].forEach(k=>$(k).classList.toggle("on",k==id))};
+const toTitle=()=>{mode="title";ov("title");$("bc").style.display=load()?"":"none";$("br").style.display=load()?"":"none"};
+const start=s=>{S=s;world();hud();mode="play";ov(null);save()};
+$("bc").onclick=()=>start(load()||fresh());$("bn").onclick=()=>start(fresh());
+const arm=(b,fn)=>{const o=b.textContent;b.onclick=()=>{if(b.dataset.a){delete b.dataset.a;b.textContent=o;fn()}else{b.dataset.a=1;b.textContent="Sûr ? Re-clique";setTimeout(()=>{delete b.dataset.a;b.textContent=o},3000)}}};
+const reset=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();world();hud();toTitle()};
+arm($("br"),reset);arm($("px"),reset);
+let dl;const getDl=async()=>{try{return dl||(dl=await window.claude.use("downloads"))}catch(e){return null}};
+document.querySelectorAll("[data-x]").forEach(b=>b.onclick=async()=>{
+ if(b.dataset.x=="i")return $("fi").click();
+ const cur=mode=="title"?load():S;if(!cur)return toast("Aucune sauvegarde à exporter.");
+ const d=await getDl();if(!d)return toast("Téléchargement indisponible ici.");
+ try{await d.save({filename:"cforcode-adventure-sauvegarde.json",data:JSON.stringify({game:"cforcode-adventure",save:cur},null,1)});toast("Sauvegarde exportée !")}catch(e){if(!e||e.code!="declined")toast("Export impossible.")}});
+$("fi").onchange=e=>{const fl=e.target.files[0];e.target.value="";if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result),s=o&&o.save||o;if(!s||s.v!=1||typeof s.x!="number"||typeof s.y!="number"||typeof s.lv!="number"||typeof s.inv!="object"||typeof s.q!="object")throw 0;const f0=fresh(),n={...f0,...s,inv:{...f0.inv,...s.inv},q:{...f0.q,...s.q}};if(!Array.isArray(n.taken))n.taken=[];if(!Array.isArray(n.dead))n.dead=[];n.hp=Math.max(1,Math.min(n.hp|0,8+n.lv*2));if(box(n.x,n.y,10,10)){n.x=28*T+3;n.y=21*T+3}start(n);toast("Sauvegarde importée !")}catch(x){toast("Fichier de sauvegarde invalide.")}};rd.readAsText(fl)};
+$("pr").onclick=()=>{mode="play";ov(null)};$("pt").onclick=()=>{save();toTitle()};
+const pause=()=>{if(mode=="play"){mode="pause";ov("pause")}else if(mode=="pause"||mode=="panel"){mode="play";ov(null)}};
+function panel(k){if(mode=="panel"){mode="play";ov(null);if(inv==k)return}if(mode!="play")return;inv=k;mode="panel";const p=$("panel");
+ const st=n=>n==2?"Terminée":n==1?"En cours":"Non commencée",q=S.q;
+ p.innerHTML=k=="i"?`<h3>Sac</h3><div class="it"><span>Or</span><b>${S.gold}</b></div><div class="it"><span>Champignons</span><b>${S.inv.mushroom}</b></div><div class="it"><span>Cristaux bleus</span><b>${S.inv.crystal}</b></div><div class="it"><span>Point-virgule doré ;</span><b>${S.inv.semicolon}</b></div><div class="it"><span>Potions (+6 PV)</span><b>${S.inv.potion}</b></div><div class="it"><span>Épée en bois</span><b>${S.inv.sword?"Équipée":"-"}</b></div><div class="it"><span>Équipement</span><b>${S.inv.iron?"Fer ":""}${S.inv.fire?"Feu ":""}${S.inv.boots?"Bottes ":""}${S.inv.heart?"♥"+S.inv.heart:"-"}</b></div><div class="it"><span>Engrenages</span><b>${S.inv.gear}</b></div><div class="it"><span>Puissance d’attaque</span><b>${atkPow()}</b></div><div class="row"><button class="btn sm" id="up">Boire une potion</button><button class="btn sm" id="cl">Fermer</button></div>`
+ :`<h3>Quêtes</h3><div class="it"><span>Soupe aux champignons (Ancien Bit)<br>Trouver 3 champignons : ${Math.min(3,S.inv.mushroom)}/3</span><b>${st(q.mush)}</b></div><div class="it"><span>Chasse aux bugs (Forgeronne Ada)<br>Vaincre 3 bugs : ${Math.min(3,S.bugs)}/3</span><b>${st(q.bug)}</b></div><div class="it"><span>Point-virgule perdu (Pêcheur Ray)<br>Cherche à l’est du lac</span><b>${st(q.semi)}</b></div><div class="it"><span>Cristaux bleus (Mage Lia)<br>Trouver 5 cristaux : ${Math.min(5,S.inv.crystal)}/5</span><b>${st(q.cry)}</b></div><div class="it"><span>Patrouille (Garde Tom)<br>Vaincre 10 bugs : ${q.guard?Math.min(10,S.tk-S.k5):0}/10</span><b>${st(q.guard)}</b></div><div class="it"><span>Le Roi Bug (Ancien Bit)<br>Vaincre le boss au nord-est</span><b>${st(q.boss)}</b></div><div class="it"><span>Ferraille (Forgeronne Ada)<br>Trouver 6 engrenages : ${Math.min(6,S.inv.gear)}/6</span><b>${st(q.gear)}</b></div><div class="it"><span>Grande chasse (Garde Tom)<br>Vaincre 25 bugs : ${q.hunt?Math.min(25,S.tk-S.k6):0}/25</span><b>${st(q.hunt)}</b></div><div class="it"><span>Dragon Segfault (Ancien Bit)<br>Vaincre le dragon au sud-est</span><b>${st(q.drag)}</b></div><div class="row"><button class="btn sm" id="cl">Fermer</button></div>`;
+ ov("panel");$("cl").onclick=()=>{mode="play";ov(null)};if($("up"))$("up").onclick=()=>{potion();panel("x");panel("i")}}
+$("bi").onclick=()=>panel("i");$("bq").onclick=()=>panel("q");$("bm").onclick=pause;$("bs").onclick=()=>cv.classList.toggle("gb");
+function shop(){mode="panel";inv="s";const I=S.inv,p=$("panel");
+ const L=[["🧪 Potion (+6 PV)",20,1,()=>I.potion++],["🗡️ Épée de fer (+1 attaque)",80,!I.iron,()=>I.iron=1],["🔥 Épée de feu (+2 attaque)",250,I.iron&&!I.fire,()=>I.fire=1],["👢 Bottes rapides (vitesse +)",120,!I.boots,()=>I.boots=1],["❤️ Cœur de cristal (+4 PV max)",60+30*I.heart,I.heart<5,()=>{I.heart++;S.hp=maxHp()}]];
+ p.innerHTML="<h3>Boutique</h3><div class='it'><span>🪙 Ton or</span><b>"+S.gold+"</b></div><p style='font-size:8px'>L’épée de feu demande l’épée de fer.</p>"+L.map((l,i)=>`<div class="it"><span>${l[0]}</span><button class="btn sm" data-b="${i}" ${l[2]&&S.gold>=l[1]?"":"disabled"}>${l[2]?l[1]+" or":"Acheté"}</button></div>`).join("")+'<div class="row"><button class="btn sm" id="cl">Fermer</button></div>';
+ ov("panel");$("cl").onclick=()=>{mode="play";ov(null)};
+ p.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const l=L[b.dataset.b];if(l[2]&&S.gold>=l[1]){S.gold-=l[1];l[3]();toast("Achat réussi !");hud();save();shop()}})}
+function potion(){if(S.inv.potion>0&&S.hp<maxHp()){S.inv.potion--;S.hp=Math.min(maxHp(),S.hp+6);toast("+6 PV");hud();save()}}
+// ---- dialogue ----
+function say(n,lines,done){dlg={n,lines,i:0,done};mode="dlg";$("dlg").classList.add("on");show()}
+function show(){$("dn").textContent=dlg.n;$("dt").textContent=dlg.lines[dlg.i]}
+function next(){if(!dlg)return;if(++dlg.i<dlg.lines.length)return show();const d=dlg.done;dlg=null;mode="play";$("dlg").classList.remove("on");if(d)d();hud();save()}
+$("dlg").onclick=next;
+function talk(n){const q=S.q,I=S.inv;
+ if(n.id=="elder"){
+  if(!q.mush)say(n.n,["Bienvenue, voyageur ! Je suis l’Ancien Bit, gardien du Village du Code.","Notre Soupe de Debug réclame 3 champignons. Peux-tu les trouver dans les bois ?"],()=>q.mush=1);
+  else if(q.mush==1){if(I.mushroom>=3)say(n.n,["Parfaits, ces champignons ! Prends cette épée en bois et 15 d’or.","Appuie sur Espace pour frapper les bugs."],()=>{I.mushroom-=3;I.sword=1;S.gold+=15;q.mush=2;gain(15);toast("Quête terminée !")});else say(n.n,["Il me manque encore "+(3-I.mushroom)+" champignon(s). Cherche près des arbres."])}
+  else if(q.bug==2&&q.semi==2&&!q.boss)say(n.n,["Une dernière menace : le Roi Bug, au nord-est.","Il se cache près des ruines. Prépare des potions !"],()=>q.boss=1);else if(q.boss==1){if(S.dead.includes("boss"))say(n.n,["Tu as vaincu le Roi Bug !","Voici 80 d’or."],()=>{S.gold+=80;q.boss=2;gain(80);toast("Quête terminée !")});else say(n.n,["Le Roi Bug rôde au nord-est. Sois prudent."])}else if(q.boss==2&&!q.drag)say(n.n,["Le pire reste à venir : le Dragon Segfault, au sud-est.","Il est bien plus fort que le Roi Bug. Améliore ton équipement à la boutique !"],()=>q.drag=1);else if(q.drag==1){if(S.dead.includes("drag"))say(n.n,["Le dragon est vaincu !","Voici 200 d’or."],()=>{S.gold+=200;q.drag=2;gain(150);toast("Quête terminée !")});else say(n.n,["Le Dragon Segfault dort au sud-est. Prépare-toi !"])}else if(q.drag==2&&q.cry==2&&q.guard==2&&q.gear==2&&q.hunt==2&&!S.win)say(n.n,["Tu as aidé tout le village !","Le code compile, les bugs sont partis et la soupe est délicieuse.","Tu es le héros de CforCode Adventure ! Prends 100 d’or."],()=>{S.win=1;S.gold+=100;toast("Victoire ! Continue d’explorer.")});
+  else say(n.n,[S.win?"Encore merci, héros !":"Merci. D’autres villageois ont besoin de toi."])}
+ if(n.id=="smith"){
+  if(!q.bug)say(n.n,["Moi, c’est Ada ! Des bugs sortent de la forêt.","Écrase-en 3 des verts et je te récompenserai."],()=>{q.bug=1;S.bugs=0});
+  else if(q.bug==1){if(S.bugs>=3)say(n.n,["Trois bugs écrasés. Beau boulot !","Voici 2 potions et un peu d’expérience."],()=>{I.potion+=2;q.bug=2;gain(30);toast("Quête terminée !")});else say(n.n,["Bugs écrasés : "+S.bugs+"/3. Frappe avec Espace !"])}
+  else if(!q.gear)say(n.n,["J’ai besoin de pièces pour ma forge.","Rapporte-moi 6 engrenages rouillés, ils traînent un peu partout."],()=>q.gear=1);else if(q.gear==1){if(I.gear>=6)say(n.n,["Parfait ! Voici 150 d’or pour ton aide."],()=>{I.gear-=6;S.gold+=150;q.gear=2;gain(50);toast("Quête terminée !")});else say(n.n,["Engrenages : "+I.gear+"/6. Cherche partout !"])}else say(n.n,["Ton code est propre, héros."])}
+ if(n.id=="fisher"){
+  if(!q.semi)say(n.n,["J’ai perdu mon Point-virgule doré ; quelque part à l’est du lac.","Sans lui, mon code ne compile pas. Retrouve-le !"],()=>q.semi=1);
+  else if(q.semi==1){if(I.semicolon>0)say(n.n,["Mon point-virgule ! Ça compile enfin.","Prends 50 d’or pour ta peine."],()=>{I.semicolon--;S.gold+=50;q.semi=2;gain(40);toast("Quête terminée !")});else say(n.n,["Cherche à l’est du lac. Contourne l’eau."])}
+  else say(n.n,["Tout compile. Merci !"])}
+ if(n.id=="mage"){
+  if(!q.cry)say(n.n,["Je suis Lia, mage des cristaux de code.","Rapporte-moi 5 cristaux bleus éparpillés sur la carte."],()=>q.cry=1);
+  else if(q.cry==1){if(I.crystal>=5)say(n.n,["Magnifique ! Voici 3 potions."],()=>{I.crystal-=5;I.potion+=3;q.cry=2;gain(60);toast("Quête terminée !")});else say(n.n,["Cristaux : "+I.crystal+"/5. Explore toute la carte !"])}
+  else say(n.n,["Les cristaux brillent de mille feux."])}
+ if(n.id=="guard"){
+  if(!q.guard)say(n.n,["Halte ! Je suis Tom, garde du nord.","Les bugs reviennent sans cesse. Élimines-en 10 pour sécuriser la région."],()=>{q.guard=1;S.k5=S.tk});
+  else if(q.guard==1){if(S.tk-S.k5>=10)say(n.n,["Dix bugs de moins ! Voici 100 d’or."],()=>{S.gold+=100;q.guard=2;gain(60);toast("Quête terminée !")});else say(n.n,["Bugs vaincus : "+(S.tk-S.k5)+"/10. Ils réapparaissent, profites-en !"])}
+  else if(!q.hunt)say(n.n,["Le nord n’est pas encore sûr.","Élimine 25 bugs de plus et je te paierai grassement."],()=>{q.hunt=1;S.k6=S.tk});else if(q.hunt==1){if(S.tk-S.k6>=25)say(n.n,["Vingt-cinq ! Tiens, 200 d’or."],()=>{S.gold+=200;q.hunt=2;gain(100);toast("Quête terminée !")});else say(n.n,["Bugs vaincus : "+(S.tk-S.k6)+"/25."])}else say(n.n,["Merci pour ton aide, héros."])}}
+// ---- actions ----
+function act(){if(mode=="dlg")return next();if(mode!="play")return;const cx=S.x+5,cy=S.y+5;const n=NPC.find(n=>Math.hypot(n.x*T+8-cx,n.y*T+8-cy)<22);if(n)n.id=="shop"?say(n.n,["Bienvenue ! Dépense ton or avec sagesse."],shop):talk(n)}
+function hit(){if(mode!="play"||atk>0)return;atk=.28}
+$("pa").onpointerdown=e=>{e.preventDefault();act()};$("pb").onpointerdown=e=>{e.preventDefault();hit()};
+document.querySelectorAll("#dp button").forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=1},off=()=>keys[k]=0;b.onpointerdown=on;b.onpointerup=off;b.onpointerleave=off;b.onpointercancel=off});
+addEventListener("keydown",e=>{const k=e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k))e.preventDefault();keys[k]=1;
+ if(k=="e"||k=="E"||k=="Enter")act();else if(k==" "||k=="j")hit();else if(k=="h")potion();else if(k=="i")panel("i");else if(k=="q")panel("q");else if(k=="Escape")pause()});
+addEventListener("keyup",e=>keys[e.key]=0);
+addEventListener("blur",()=>keys={});
+addEventListener("pagehide",()=>{if(mode!="title")save()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode!="title")save()});
+setInterval(()=>{if(mode!="title")save()},5000);
+// ---- physics ----
+const solid=(x,y)=>{const a=x/T|0,b=y/T|0;return a<0||b<0||a>=W||b>=H||SOL[map[b][a]]};
+const box=(x,y,w,h)=>solid(x,y)||solid(x+w-1,y)||solid(x,y+h-1)||solid(x+w-1,y+h-1)||NPC.some(n=>x<n.x*T+14&&x+w>n.x*T+2&&y<n.y*T+14&&y+h>n.y*T+2);
+const V={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
+function update(dt){
+ let dx=(keys.ArrowRight||keys.d||keys.D?1:0)-(keys.ArrowLeft||keys.a||keys.A||keys.q&&0?1:0),dy=(keys.ArrowDown||keys.s||keys.S?1:0)-(keys.ArrowUp||keys.w||keys.W||keys.z||keys.Z?1:0);
+ if(keys.ArrowLeft||keys.a||keys.A)dx=(keys.ArrowRight||keys.d||keys.D)?0:-1;
+ if(dx||dy){const l=Math.hypot(dx,dy),sp=(64+(S.inv.boots?18:0))*dt,nx=S.x+dx/l*sp,ny=S.y+dy/l*sp;if(!box(nx,S.y,10,10))S.x=nx;if(!box(S.x,ny,10,10))S.y=ny;S.d=dx?(dx<0?"l":"r"):(dy<0?"u":"d")}
+ if(atk>0){atk-=dt;if(atk+dt>.2&&atk<=.2){const v=V[S.d],ax=S.x+5+v[0]*12-9,ay=S.y+5+v[1]*12-9;E.forEach(e=>{if(e.hp>0&&ax<e.x+12&&ax+18>e.x&&ay<e.y+12&&ay+18>e.y){e.hp-=atkPow();e.x+=v[0]*6;e.y+=v[1]*6;e.f=.15;if(e.hp<=0){if(e.boss)S.dead.push(e.id);else RS.push({id:e.id,t:25});S.tk++;if(S.q.bug==1)S.bugs++;gain(e.boss?60:8);const c=1+(Math.random()*3|0);S.gold+=c;toast("Bug écrasé ! +"+c+" or");hud();save()}}});E=E.filter(e=>e.hp>0)}}
+ if(S.inv0)S.inv0-=dt;
+ S.iv=Math.max(0,(S.iv||0)-dt);RS=RS.filter(r=>{r.t-=dt;if(r.t>0)return 1;const b=BUGS.find(b=>b.id==r.id);if(Math.hypot(b.x*T-S.x,b.y*T-S.y)<90){r.t=2;return 1}E.push(mk(b));return 0});
+ E.forEach(e=>{const px=S.x-e.x,py=S.y-e.y,d=Math.hypot(px,py);let mx=0,my=0;
+  if(d<72){mx=px/d;my=py/d}else{e.wt-=dt;if(e.wt<=0){e.wt=1+Math.random()*2;const a=Math.random()*7;e.wx=Math.cos(a)*(Math.random()<.5);e.wy=Math.sin(a)*(Math.random()<.5)}mx=e.wx;my=e.wy}
+  const sp=(d<72?24:12)*dt;if(!box(e.x+mx*sp,e.y,12,12))e.x+=mx*sp;if(!box(e.x,e.y+my*sp,12,12))e.y+=my*sp;
+  if(d<10&&S.iv<=0){S.hp-=e.boss==2?3:e.boss?2:1;S.iv=1;S.x+=Math.sign(px)*-6;S.y+=Math.sign(py)*-6;if(box(S.x,S.y,10,10)){S.x-=Math.sign(px)*-6;S.y-=Math.sign(py)*-6}hud();
+   if(S.hp<=0){S.hp=maxHp();S.x=28*T+3;S.y=21*T+3;S.gold>>=1;toast("Évanoui ! Tu perds la moitié de ton or.");hud();save()}}});
+ ITM.forEach(it=>{if(S.taken.includes(it.id))return;if(Math.hypot(it.x*T+8-S.x-5,it.y*T+8-S.y-5)<10){S.taken.push(it.id);
+  if(it.t=="coin"){S.gold+=5;toast("+5 or")}else{S.inv[it.t]++;toast({mushroom:"Champignon trouvé !",semicolon:"Point-virgule doré trouvé ;",potion:"Potion trouvée !",crystal:"Cristal trouvé !",gear:"Engrenage trouvé !"}[it.t])}hud();save()}})}
+// ---- drawing ----
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const hs=(a,b)=>((a*73856093)^(b*19349663))>>>0;
+function tile(t,x,y,a,b){const h=hs(a,b);R(x,y,T,T,(a+b)&1?"#4aa84f":"#43a048");
+ if(t==0){if(h%5==0)R(x+h%11+2,y+h%7+4,1,3,"#2e7d32")}
+ else if(t==5){R(x+4,y+5,2,2,h&1?"#ffeb3b":"#ff7aa8");R(x+10,y+9,2,2,h&2?"#fff":"#ffeb3b");R(x+5,y+7,1,3,"#2e7d32")}
+ else if(t==1){R(x+6,y+9,4,6,"#6d4c2f");R(x+1,y+1,14,10,"#1f6b2f");R(x+3,y+0,10,3,"#2e8b3d");R(x+4,y+4,3,3,"#3aa14a")}
+ else if(t==2){R(x,y,T,T,"#2f7fd1");const w=((tt*4)|0)+h%8&15;R(x+w%12,y+4+(h%3)*4,4,1,"#7fc2ff")}
+ else if(t==3){R(x,y,T,T,"#cfae72");if(h%3==0)R(x+h%12+1,y+h%9+3,2,1,"#a88a52")}
+ else if(t==4){if(map[b-1]&&map[b-1][a]==4){R(x,y,T,T,"#ead9ad");R(x+2,y+3,4,5,"#5aa7e8");R(x+11,y+0,3,0,"#000");if(a%3==1&&0){}}else{R(x,y,T,T,"#b9402f");R(x,y+12,T,4,"#8c2c20");for(let i=0;i<T;i+=4)R(x+i,y+4,1,8,"#9a3426")}if(map[b+1]&&map[b+1][a]==3)R(x+4,y,8,T,"#6d4c2f")}}
+function person(x,y,c,d){R(x+1,y+13,10,2,"#0003");R(x+2,y+9,3,4,"#2c2c54");R(x+7,y+9,3,4,"#2c2c54");R(x+1,y+4,10,6,c);R(x+2,y,8,5,"#f5cba7");R(x+2,y,8,2,"#5b3a1e");if(d!="u"){R(x+(d=="l"?3:d=="r"?7:4),y+3,1,1,"#111");if(d=="d")R(x+7,y+3,1,1,"#111")}}
+function item(t,x,y){const b=Math.sin(tt*4+x)*1.2|0;y+=b;
+ if(t=="coin"){R(x+4,y+4,8,8,"#ffd24d");R(x+6,y+6,4,4,"#e0a800")}
+ else if(t=="mushroom"){R(x+3,y+3,10,5,"#d8453a");R(x+5,y+4,2,2,"#fff");R(x+9,y+5,2,2,"#fff");R(x+6,y+8,4,5,"#f1e6d0")}
+ else if(t=="gear"){R(x+4,y+4,8,8,"#9aa5b1");R(x+6,y+6,4,4,"#3a3f47");R(x+7,y+2,2,2,"#9aa5b1");R(x+7,y+12,2,2,"#9aa5b1");R(x+2,y+7,2,2,"#9aa5b1");R(x+12,y+7,2,2,"#9aa5b1")}
+ else if(t=="crystal"){R(x+5,y+2,6,3,"#9be7ff");R(x+3,y+5,10,6,"#4cc9f0");R(x+6,y+11,4,3,"#2b8fc0")}
+ else if(t=="potion"){R(x+6,y+2,4,3,"#ddd");R(x+4,y+5,8,8,"#ff4f9a");R(x+5,y+6,2,3,"#ffb3d4")}
+ else{R(x+6,y+3,4,4,"#ffd24d");R(x+6,y+9,3,3,"#ffd24d");R(x+5,y+11,2,2,"#ffd24d")}}
+function draw(){
+ let cx=Math.max(0,Math.min(W*T-320,S.x+5-160)),cy=Math.max(0,Math.min(H*T-240,S.y+5-120));
+ if(mode=="title"){cx=(Math.sin(tt*.2)+1)/2*(W*T-320);cy=(Math.cos(tt*.17)+1)/2*(H*T-240)}
+ g.save();g.translate(-(cx|0),-(cy|0));
+ for(let b=cy/T|0;b<Math.min(H,(cy/T|0)+17);b++)for(let a=cx/T|0;a<Math.min(W,(cx/T|0)+21);a++)tile(map[b][a],a*T,b*T,a,b);
+ ITM.forEach(it=>{if(!S.taken.includes(it.id))item(it.t,it.x*T,it.y*T)});
+ const q=S.q;NPC.forEach(n=>{person(n.x*T+2,n.y*T,n.c,"d");const rdy=(n.id=="elder"&&(!q.mush||q.mush==1&&S.inv.mushroom>=3||q.bug==2&&q.semi==2&&!q.boss||q.boss==1&&S.dead.includes("boss")||q.boss==2&&!q.drag||q.drag==1&&S.dead.includes("drag")||q.drag==2&&q.cry==2&&q.guard==2&&q.gear==2&&q.hunt==2&&!S.win))||(n.id=="smith"&&(!q.bug||q.bug==1&&S.bugs>=3||q.bug==2&&!q.gear||q.gear==1&&S.inv.gear>=6))||(n.id=="fisher"&&(!q.semi||q.semi==1&&S.inv.semicolon>0))||(n.id=="mage"&&(!q.cry||q.cry==1&&S.inv.crystal>=5))||(n.id=="guard"&&(!q.guard||q.guard==1&&S.tk-S.k5>=10||q.guard==2&&!q.hunt||q.hunt==1&&S.tk-S.k6>=25));
+  if(rdy)R(n.x*T+6,n.y*T-6+(Math.sin(tt*5)*1.5|0),3,5,"#ffd24d"),R(n.x*T+6,n.y*T+0+(Math.sin(tt*5)*1.5|0),3,2,"#ffd24d")});
+ E.forEach(e=>{R(e.x,e.y+9,12,3,"#0003");R(e.x,e.y+3,12,8,e.f>0?"#fff":(e.boss==2?"#c0392b":e.boss?"#8e2bd6":"#6fcf3b"));R(e.x+2,e.y,8,4,e.f>0?"#fff":(e.boss==2?"#ff6a4f":e.boss?"#b565f0":"#8be04e"));R(e.x+3,e.y+4,2,2,"#111");R(e.x+7,e.y+4,2,2,"#111");if(e.boss){R(e.x-3,e.y-3,18,3,"#ffd24d");R(e.x-3,e.y-8,18,3,"#333");R(e.x-3,e.y-8,18*e.hp/e.mh,3,"#ff4f4f")}if(e.f>0)e.f-=.016});
+ if(mode!="title"){if(S.iv>0&&((tt*20)|0)%2)g.globalAlpha=.4;person(S.x-1,S.y-5,"#2fbf71",S.d);g.globalAlpha=1;
+  if(atk>0){const v=V[S.d],ax=S.x+5+v[0]*12-9,ay=S.y+5+v[1]*12-9;R(ax+2,ay+2,14,14,"#ffffffaa");R(ax+6,ay+6,6,6,"#fff")}}
+ g.restore()}
+// ---- loop ----
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;tt+=dt;if(mode=="play")update(dt);draw();requestAnimationFrame(loop)}
+function fit(){const w=$("wrap"),s=Math.max(1,Math.min((w.clientWidth-6)/320,(w.clientHeight-6)/240));cv.style.width=320*s+"px";cv.style.height=240*s+"px"}
+addEventListener("resize",fit);fit();new ResizeObserver(fit).observe($("wrap"));
+world();toTitle();requestAnimationFrame(loop);
+})();
+</script></body></html>

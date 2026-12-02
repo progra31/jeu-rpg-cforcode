@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12182a"><meta name="mobile-web-app-capable" content="yes">
 <title>CforCode Adventure</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -48,6 +49,16 @@ body{touch-action:manipulation;-webkit-user-select:none;user-select:none;overflo
  #ab #pp{width:clamp(38px,10vh,52px);height:clamp(38px,10vh,52px);margin-bottom:10px}
 }
 body:not([data-m=play]) #pad{display:none!important}
+@supports (height:100dvh){html,body{height:100dvh}}
+@media (pointer:coarse){
+ .lb,#sv{display:none}
+ #hud{flex-wrap:nowrap;box-shadow:none;border-width:2px;gap:4px 8px;padding:3px 6px}
+ .bar{width:44px;height:8px}#hud .btn.sm{font-size:12px;padding:2px 5px}
+ canvas{box-shadow:none;border-width:2px}
+ #app{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+ #pad{padding:0 max(14px,env(safe-area-inset-left))}
+ .ov{gap:6px;padding:6px}#title h1{font-size:clamp(14px,7vh,24px)}
+}
 #wrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
 canvas{filter:contrast(1.1) saturate(.9);box-shadow:6px 6px 0 var(--line)}
 canvas.gb{filter:grayscale(1) sepia(1) hue-rotate(45deg) saturate(2.4) contrast(1.15) brightness(.95)}
@@ -58,6 +69,26 @@ kbd{display:inline-block;background:#e8f3e0;color:#10140f;border:2px solid #000;
 #panel input[type=number],#panel select{background:#0d1020;color:#e8f3e0;border:2px solid #e8f3e0;font:inherit;font-size:9px;padding:3px}#panel input[type=number]{width:90px}#panel h4{margin:10px 0 2px;color:#ffd24d}
 .blink{animation:bl 1s steps(2) infinite;color:#ffd24d}@keyframes bl{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.blink{animation:none}}
+.btn:hover{filter:brightness(1.12);transform:translate(-1px,-1px)}
+.ov.on{animation:pop .14s ease-out}@keyframes pop{from{transform:scale(.97);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ov.on{animation:none}}
+.btn.big{font-size:13px;padding:13px 22px;min-width:min(260px,80vw)}
+.menu{display:flex;flex-direction:column;gap:10px;align-items:center}
+details{width:min(520px,94%);box-sizing:border-box;text-align:left;background:#ffffff10;border:2px solid #ffffff33;padding:6px 10px}
+summary{cursor:pointer;font-size:9px;color:#ffd24d;padding:4px 0}details .row{margin:8px 0}
+#panel{align-items:center}#panel>*{width:100%;max-width:760px;box-sizing:border-box}
+#panel h3{margin:0;padding:8px 10px;background:var(--acc);color:#0c1a10;border:3px solid #000;font-size:11px}
+#panel h4{margin:12px 0 4px;color:#ffd24d;font-size:9px}
+.it{border:none;background:#ffffff0d;border-left:4px solid var(--acc);padding:6px 8px;margin:3px 0;align-items:center}.it small{opacity:.75;font-size:8px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tab{flex:1;font-size:9px;padding:8px 4px;background:#ffffff14;color:#e8f3e0;border:3px solid #ffffff33;cursor:pointer}.tab.on{background:var(--acc);color:#0c1a10;border-color:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.card{background:#ffffff10;border:2px solid #ffffff33;padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:8px}.card b{font-size:18px}.card em{font-style:normal;color:#ffd24d;font-size:10px}
+.qb{font-size:8px;padding:2px 6px;border:2px solid #000;color:#0c1a10;white-space:nowrap}.q0{background:#ffd24d}.q1{background:#5fd68a}.q2{background:#8a95a8}
+.pbar{height:10px;border:2px solid #ffffff55;background:#0006;margin:4px 0 8px}.pbar i{display:block;height:100%;background:var(--acc)}
+#pclose{position:absolute;top:8px;right:10px;z-index:6;display:none}#panel.on~#pclose{display:block}
+#dn{display:inline-block;background:var(--acc);color:#0c1a10;padding:3px 8px;border:3px solid #000;margin:-22px 0 8px -6px}
+#dlg{font-size:10px;line-height:1.8;box-shadow:4px 4px 0 #000}#dh{animation:bl 1s steps(2) infinite}
+@media (pointer:coarse){.kh{display:none}#pclose{top:4px;right:6px}.btn.big{font-size:11px;padding:9px 16px}}
 </style></head><body>
 <div id="app">
  <div id="hud">
@@ -66,7 +97,7 @@ kbd{display:inline-block;background:#e8f3e0;color:#10140f;border:2px solid #000;
   <span>✨ XP <span class="bar" id="xpb"><i></i></span></span>
   <span>🪙 Or <b id="gd">0</b></span>
   <span class="sp"></span><span id="sv">Sauvé</span>
-  <button class="btn sm" id="bi">🎒 Sac</button><button class="btn sm" id="bq">📜 Quêtes</button><button class="btn sm" id="bs">🖥️ Écran</button><button class="btn sm" id="bg">👻</button><button class="btn sm" id="bw">🗺️ Carte</button><button class="btn sm" id="bf2">⛶</button><button class="btn sm" id="bm">⏸ Menu</button>
+  <button class="btn sm" id="bi" title="Sac (I)">🎒<span class="lb"> Sac</span></button><button class="btn sm" id="bq" title="Quêtes (Q)">📜<span class="lb"> Quêtes</span></button><button class="btn sm" id="bs" title="Écran rétro / vert">🖥️<span class="lb"> Écran</span></button><button class="btn sm" id="bg" title="Fantôme (F) — débloqué en fin de jeu">👻</button><button class="btn sm" id="bw" title="Carte du monde (M)">🗺️<span class="lb"> Carte</span></button><button class="btn sm" id="bf2" title="Plein écran">⛶</button><button class="btn sm" id="bm" title="Menu (Échap)">⏸<span class="lb"> Menu</span></button>
  </div>
  <div id="wrap">
   <canvas id="c" width="320" height="240"></canvas>
@@ -74,14 +105,14 @@ kbd{display:inline-block;background:#e8f3e0;color:#10140f;border:2px solid #000;
   <div id="dlg"><div id="dn"></div><div id="dt"></div><div id="dh">E / toucher ▼</div></div>
   <div class="ov on" id="title">
    <h1>C<b>for</b>Code<br>Adventure</h1>
-   <p>Un petit RPG en pixels. Aide les villageois, écrase les bugs, ramasse des trésors.</p><p class="blink">★ CHOISIS UNE OPTION ★</p>
-   <div class="row"><button class="btn" id="bc">Continuer</button><button class="btn" id="bn">Nouvelle partie</button></div>
-   <p class="tch" style="font-size:8px">Tactile : croix directionnelle à gauche · ⚔️ attaquer · E parler · 🧪 potion</p><div id="ctl"><span><kbd>←↑↓→</kbd> 🏃 Bouger<br><small>ou W/Z A S D</small></span><span><kbd>E</kbd> 💬 Parler / Boutique</span><span><kbd>Espace</kbd> ⚔️ Attaquer</span><span><kbd>H</kbd> 🧪 Boire une potion</span><span><kbd>I</kbd> 🎒 Sac</span><span><kbd>Q</kbd> 📜 Quêtes</span><span><kbd>M</kbd> 🗺️ Carte du monde</span><span><kbd>F</kbd> 👻 Fantôme (fin de jeu)</span><span><kbd>1 2 3</kbd> 🧪 Potions spéciales</span><span><kbd>Échap</kbd> ⏸ Menu</span></div>
-   <div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button><button class="btn sm" data-x="c">Code à copier</button></div>
-   <button class="btn red sm" id="br">Effacer la sauvegarde</button>
+   <p>Un petit RPG en pixels. Aide les villageois, écrase les bugs, ramasse des trésors.</p>
+   <div class="menu"><button class="btn big" id="bc">▶ Continuer</button><button class="btn big" id="bn">✦ Nouvelle partie</button></div>
+   <p class="blink">★ CHOISIS UNE OPTION ★</p>
+   <details><summary>🎮 Commandes</summary><p class="tch" style="font-size:8px">Tactile : croix directionnelle à gauche · ⚔️ attaquer · E parler · 🧪 potion</p><div id="ctl"><span><kbd>←↑↓→</kbd> 🏃 Bouger<br><small>ou W/Z A S D</small></span><span><kbd>E</kbd> 💬 Parler / Boutique</span><span><kbd>Espace</kbd> ⚔️ Attaquer</span><span><kbd>H</kbd> 🧪 Boire une potion</span><span><kbd>I</kbd> 🎒 Sac</span><span><kbd>Q</kbd> 📜 Quêtes</span><span><kbd>M</kbd> 🗺️ Carte du monde</span><span><kbd>F</kbd> 👻 Fantôme (fin de jeu)</span><span><kbd>1 2 3</kbd> 🧪 Potions spéciales</span><span><kbd>Échap</kbd> ⏸ Menu</span></div></details>
+   <details><summary>💾 Sauvegarde</summary><div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button><button class="btn sm" data-x="c">Code à copier</button></div><button class="btn red sm" id="br">Effacer la sauvegarde</button></details>
   </div>
-  <div class="ov" id="pause"><h2>Pause</h2><div class="row"><button class="btn" id="pr">Reprendre</button><button class="btn" id="pt">Menu principal</button><button class="btn red" id="px">Réinitialiser</button></div><div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button><button class="btn sm" data-x="c">Code à copier</button></div><p style="font-size:8px">Ta partie est sauvegardée automatiquement.</p></div>
-  <div class="ov" id="panel"></div>
+  <div class="ov" id="pause"><h2>⏸ Pause</h2><div class="menu"><button class="btn big" id="pr">▶ Reprendre</button><button class="btn big" id="pt">🏠 Menu principal</button></div><details><summary>💾 Sauvegarde et réinitialisation</summary><div class="row"><button class="btn sm" data-x="e">Exporter la sauvegarde</button><button class="btn sm" data-x="i">Importer une sauvegarde</button><button class="btn sm" data-x="c">Code à copier</button></div><button class="btn red sm" id="px">Réinitialiser</button></details><p style="font-size:8px">Ta partie est sauvegardée automatiquement.</p></div>
+  <div class="ov" id="panel"></div><button class="btn sm" id="pclose" title="Fermer (Échap)">✕</button>
  </div>
  <div id="pad"><div id="dp"><i></i><button data-k="ArrowUp">▲</button><i></i><button data-k="ArrowLeft">◀</button><i></i><button data-k="ArrowRight">▶</button><i></i><button data-k="ArrowDown">▼</button><i></i></div><div id="ab"><button id="pp">🧪</button><button id="pb">⚔️</button><button id="pa">E</button></div></div>
 </div>
@@ -119,7 +150,7 @@ const TP=[{id:"des",x:24,y:20,tx:60,ty:20,n:"Désert du Sahel"},{id:"des",x:60,y
 [...NPC,...ITM,...BUGS].forEach(e=>clr(e.x,e.y));TP.forEach(p=>{clr(p.x,p.y);clr(p.x,p.y+1)});rect(27,19,29,21,3);
 // ---- state ----
 const fresh=()=>({v:3,x:28*T+3,y:21*T+3,d:"d",hp:10,xp:0,lv:1,gold:0,inv:{mushroom:0,semicolon:0,potion:1,sword:0,crystal:0,gear:0,iron:0,fire:0,boots:0,heart:0,scarab:0,shard:0,ember:0,void:0,crys:0,sky:0,armor:0,big:0,elix:0,rage:0,flask:0,ring:0,book:0,regen:0,spore:0,gem:0,bit:0,root:0,fw:0,bh:0},q:{mush:0,bug:0,semi:0,boss:0,cry:0,guard:0,gear:0,hunt:0,drag:0},bugs:0,tk:0,k5:0,k6:0,win:0,vis:[0],tp:[],taken:[],dead:[],t:0,rt:{}});
-let S=fresh(),E=[],RS=[],AR=null,tpT=0,fl=0,mode="title",dlg=null,atk=0,inv=0,keys={},tt=0,toastT=0;
+let S=fresh(),E=[],RS=[],AR=null,VW=320,tpT=0,fl=0,mode="title",dlg=null,atk=0,inv=0,keys={},tt=0,toastT=0;
 const maxHp=()=>8+S.lv*2+4*S.inv.heart+20*S.inv.bh,atkPow=()=>(S.rage>0?2:1)*(1+S.inv.sword+S.inv.iron+2*S.inv.fire+3*S.inv.void+4*S.inv.crys+6*S.inv.sky+10*S.inv.root+((S.lv-1)>>1));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const s=$("sv");s.style.opacity=1;setTimeout(()=>s.style.opacity=0,900)}catch(e){}};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v==3){const f=fresh();return{...f,...s,inv:{...f.inv,...s.inv},q:{...f.q,...s.q}}}}catch(e){}return null};
@@ -145,12 +176,23 @@ document.querySelectorAll("[data-x]").forEach(b=>b.onclick=async()=>{
 $("fi").onchange=e=>{const fl=e.target.files[0];e.target.value="";if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result),s=o&&o.save||o;if(s&&s.v!=3)throw 1;if(!s||s.v!=3||typeof s.x!="number"||typeof s.y!="number"||typeof s.lv!="number"||typeof s.inv!="object"||typeof s.q!="object")throw 0;const f0=fresh(),n={...f0,...s,inv:{...f0.inv,...s.inv},q:{...f0.q,...s.q}};if(!Array.isArray(n.taken))n.taken=[];if(!Array.isArray(n.dead))n.dead=[];n.hp=Math.max(1,Math.min(n.hp|0,8+n.lv*2));if(box(n.x,n.y,10,10)){n.x=28*T+3;n.y=21*T+3}start(n);toast("Sauvegarde importée !")}catch(x){toast(x===1?"Sauvegarde d’une ancienne version : impossible de l’importer.":"Fichier de sauvegarde invalide.")}};rd.readAsText(fl)};
 $("pr").onclick=()=>{mode="play";ov(null)};$("pt").onclick=()=>{save();toTitle()};
 const pause=()=>{if(mode=="play"){mode="pause";ov("pause")}else if(mode=="pause"||mode=="panel"){mode="play";ov(null)}};
+const TABS=k=>'<div class="tabs">'+[["i","🎒 Sac","I"],["q","📜 Quêtes","Q"],["m","🗺️ Carte","M"]].map(t=>'<button class="tab'+(t[0]==k?" on":"")+'" data-tab="'+t[0]+'">'+t[1]+'<small class="kh"> ('+t[2]+')</small></button>').join("")+'</div>';
+function bagHtml(){const I=S.inv,card=(i,n,v)=>`<div class="card"><b>${i}</b><span>${n}</span><em>${v}</em></div>`;
+ const sw=I.sky?"Lame céleste":I.crys?"Épée de cristal":I.void?"Lame du Néant":I.fire?"Épée de feu":I.iron?"Épée de fer":I.sword?"Épée en bois":"Aucune";
+ return TABS("i")+"<h3>🎒 Sac</h3><h4>Héros</h4><div class='grid'>"+card("⭐","Niveau",S.lv)+card("❤️","PV",S.hp+"/"+maxHp())+card("✨","XP",S.xp+"/"+S.lv*20)+card("🪙","Or",S.gold)+card("⚔️","Attaque",atkPow())+card("🛡️","Défense",I.armor+6*I.fw)+"</div>"
+ +"<h4>Équipement</h4><div class='grid'>"+card("🗡️","Arme",sw)+card("👢","Bottes",["-","Rapides","Ailées"][I.boots])+card("❤️","Cœurs de cristal",I.heart)+card("💍","Anneau d’or",I.ring||"-")+card("📖","Livre",I.book||"-")+card("🧿","Amulette",I.regen||"-")+card("🍶","Flacon",I.flask||"-")+(I.root||I.fw||I.bh?card("💻","Matériel Root",(I.root?"Clé ":"")+(I.fw?"Pare-feu ":"")+(I.bh?"Cœur×"+I.bh:"")):"")+"</div>"
+ +"<h4>Objets de quête</h4><div class='grid'>"+[["🍄","Champignons","mushroom"],["；","Point-virgule","semicolon"],["💎","Cristaux bleus","crystal"],["⚙️","Engrenages","gear"],["🪲","Scarabées","scarab"],["❄️","Éclats de glace","shard"],["🔥","Braises","ember"],["🟢","Spores","spore"],["🔮","Cristaux lumineux","gem"],["💾","Octets","bit"]].map(a=>card(a[0],a[1],I[a[2]])).join("")+"</div>"
+ +"<h4>Potions</h4><div class='row'><button class='btn sm' id='up'>🧪 Potion ×"+I.potion+"</button><button class='btn sm' data-u='big'>💖 Grande ×"+I.big+"</button><button class='btn sm' data-u='elix'>✨ Élixir ×"+I.elix+"</button><button class='btn sm' data-u='rage'>😡 Rage ×"+I.rage+"</button></div><div class='row'><button class='btn sm' id='cl'>Fermer</button></div>"}
+function questHtml(){const q=S.q,I=S.inv,B=[["mush","Soupe aux champignons","Ancien Bit",()=>Math.min(3,I.mushroom)+"/3 champignons"],["bug","Chasse aux bugs","Forgeronne Ada",()=>Math.min(3,S.bugs)+"/3 bugs"],["semi","Point-virgule perdu","Pêcheur Ray",()=>"Cherche à l’est du lac"],["cry","Cristaux bleus","Mage Lia",()=>Math.min(5,I.crystal)+"/5 cristaux"],["guard","Patrouille","Garde Tom",()=>(q.guard?Math.min(10,S.tk-S.k5):0)+"/10 bugs"],["boss","Le Roi Bug","Ancien Bit",()=>"Vaincre le boss au nord-est"],["gear","Ferraille","Forgeronne Ada",()=>Math.min(6,I.gear)+"/6 engrenages"],["hunt","Grande chasse","Garde Tom",()=>(q.hunt?Math.min(25,S.tk-S.k6):0)+"/25 bugs"],["drag","Dragon Segfault","Ancien Bit",()=>"Vaincre le dragon au sud-est"]];
+ const L=B.map(b=>({k:b[0],t:b[1],n:b[2],d:b[3]()})).concat(GQL.filter(z=>!z.sec||q[z.k]).map(z=>({k:z.k,t:z.t.replace(/ \(.*\)$/,""),n:(z.t.match(/\((.*)\)$/)||[])[1]||"",d:z.item?Math.min(z.n,I[z.item])+"/"+z.n+" à rapporter":"Vaincre le boss"})));
+ const ord=k=>q[k]==1?0:q[k]==2?2:1,so=L.slice().sort((a,b)=>ord(a.k)-ord(b.k)),dn=qd();
+ return TABS("q")+"<h3>📜 Quêtes</h3><p style='font-size:8px;margin:6px 0 0'>Terminées : "+dn+" / "+QK.length+" — la fin du jeu et le Fantôme demandent toutes les quêtes</p><div class='pbar'><i style='width:"+(dn/QK.length*100)+"%'></i></div>"
+ +so.map(z=>"<div class='it'><span>"+z.t+"<br><small>"+z.n+" · "+z.d+"</small></span><b class='qb q"+(q[z.k]|0)+"'>"+(q[z.k]==2?"Terminée":q[z.k]==1?"En cours":"À commencer")+"</b></div>").join("")+"<div class='row'><button class='btn sm' id='cl'>Fermer</button></div>"}
 function panel(k){if(mode=="panel"){mode="play";ov(null);if(inv==k)return}if(mode!="play")return;inv=k;mode="panel";const p=$("panel");if(k=="m")return mapPanel(p);
  const st=n=>n==2?"Terminée":n==1?"En cours":"Non commencée",q=S.q;
- p.innerHTML=k=="i"?`<h3>Sac</h3><div class="it"><span>Or</span><b>${S.gold}</b></div><div class="it"><span>Champignons</span><b>${S.inv.mushroom}</b></div><div class="it"><span>Cristaux bleus</span><b>${S.inv.crystal}</b></div><div class="it"><span>Point-virgule doré ;</span><b>${S.inv.semicolon}</b></div><div class="it"><span>Potions (+6 PV)</span><b>${S.inv.potion}</b></div><div class="it"><span>Épée en bois</span><b>${S.inv.sword?"Équipée":"-"}</b></div><div class="it"><span>Équipement</span><b>${S.inv.iron?"Fer ":""}${S.inv.fire?"Feu ":""}${S.inv.void?"Néant ":""}${S.inv.crys?"Cristal ":""}${S.inv.sky?"Céleste ":""}${S.inv.boots?"Bottes×"+S.inv.boots+" ":""}${S.inv.armor?"Armure"+S.inv.armor+" ":""}${S.inv.ring?"Anneau"+S.inv.ring+" ":""}${S.inv.book?"Livre"+S.inv.book+" ":""}${S.inv.regen?"Regen"+S.inv.regen+" ":""}${S.inv.flask?"Flacon"+S.inv.flask+" ":""}${S.inv.root?"Root ":""}${S.inv.fw?"Pare-feu ":""}${S.inv.bh?"CœurBin"+S.inv.bh+" ":""}${S.inv.heart?"♥"+S.inv.heart:"-"}</b></div><div class="it"><span>Engrenages</span><b>${S.inv.gear}</b></div><div class="it"><span>Reliques (scarabées/éclats/braises)</span><b>${S.inv.scarab}/${S.inv.shard}/${S.inv.ember}</b></div><div class="it"><span>Spores/cristaux lumineux/octets</span><b>${S.inv.spore}/${S.inv.gem}/${S.inv.bit}</b></div><div class="it"><span>Puissance d’attaque</span><b>${atkPow()}</b></div><div class="row"><button class="btn sm" id="up">Boire une potion</button><button class="btn sm" data-u="big">Grande potion ×${S.inv.big}</button><button class="btn sm" data-u="elix">Élixir ×${S.inv.elix}</button><button class="btn sm" data-u="rage">Rage ×${S.inv.rage}</button><button class="btn sm" id="cl">Fermer</button></div>`
- :`<h3>Quêtes</h3><div class="it"><span>Soupe aux champignons (Ancien Bit)<br>Trouver 3 champignons : ${Math.min(3,S.inv.mushroom)}/3</span><b>${st(q.mush)}</b></div><div class="it"><span>Chasse aux bugs (Forgeronne Ada)<br>Vaincre 3 bugs : ${Math.min(3,S.bugs)}/3</span><b>${st(q.bug)}</b></div><div class="it"><span>Point-virgule perdu (Pêcheur Ray)<br>Cherche à l’est du lac</span><b>${st(q.semi)}</b></div><div class="it"><span>Cristaux bleus (Mage Lia)<br>Trouver 5 cristaux : ${Math.min(5,S.inv.crystal)}/5</span><b>${st(q.cry)}</b></div><div class="it"><span>Patrouille (Garde Tom)<br>Vaincre 10 bugs : ${q.guard?Math.min(10,S.tk-S.k5):0}/10</span><b>${st(q.guard)}</b></div><div class="it"><span>Le Roi Bug (Ancien Bit)<br>Vaincre le boss au nord-est</span><b>${st(q.boss)}</b></div><div class="it"><span>Ferraille (Forgeronne Ada)<br>Trouver 6 engrenages : ${Math.min(6,S.inv.gear)}/6</span><b>${st(q.gear)}</b></div><div class="it"><span>Grande chasse (Garde Tom)<br>Vaincre 25 bugs : ${q.hunt?Math.min(25,S.tk-S.k6):0}/25</span><b>${st(q.hunt)}</b></div><div class="it"><span>Dragon Segfault (Ancien Bit)<br>Vaincre le dragon au sud-est</span><b>${st(q.drag)}</b></div>${GQL.filter(z=>!z.sec||S.q[z.k]).map(z=>`<div class="it"><span>${z.t}</span><b>${st(q[z.k])}</b></div>`).join("")}<div class="row"><button class="btn sm" id="cl">Fermer</button></div>`;
+ p.innerHTML=k=="i"?bagHtml():questHtml();
  ov("panel");$("cl").onclick=()=>{mode="play";ov(null)};if($("up"))$("up").onclick=()=>{potion();panel("x");panel("i")};document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{usePot(b.dataset.u);panel("x");panel("i")})}
-$("bi").onclick=()=>panel("i");$("bq").onclick=()=>panel("q");$("bm").onclick=pause;$("bs").onclick=()=>cv.classList.toggle("gb");$("bw").onclick=()=>panel("m");$("bg").onclick=ghost;
+$("bi").onclick=()=>panel("i");$("bq").onclick=()=>panel("q");$("bm").onclick=pause;$("pclose").onclick=()=>{const c=$("cl");if(c)c.click()};$("panel").onclick=e=>{const b=e.target.closest&&e.target.closest("[data-tab]");if(b)panel(b.dataset.tab)};$("bs").onclick=()=>cv.classList.toggle("gb");$("bw").onclick=()=>panel("m");$("bg").onclick=ghost;
 $("bf2").onclick=()=>{try{const f=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(f&&f.catch)f.catch(()=>toast("Plein écran indisponible ici."))}catch(e){toast("Plein écran indisponible ici.")}};
 function codePanel(){const back=mode,cur=back=="title"?load():S,txt=cur?JSON.stringify({game:"cforcode-adventure",format:3,save:cur}):"";mode="panel";inv="c";const p=$("panel");
  p.innerHTML='<h3>Code de sauvegarde</h3><p style="font-size:8px">Copie ce code et garde-le dans un fichier texte ou un message. Pour restaurer : colle-le ici, puis Importer ce code.</p><textarea id="ct" style="width:100%;height:120px;box-sizing:border-box;font:10px monospace;background:#0d1020;color:#e8f3e0;border:2px solid #e8f3e0"></textarea><div class="row"><button class="btn sm" id="cc">Copier</button><button class="btn sm" id="ci">Importer ce code</button><button class="btn sm" id="cl">Fermer</button></div>';
@@ -168,7 +210,7 @@ function tpU(dt){fl=Math.max(0,fl-dt);S.t=(S.t||0)+dt;if(!S.rt)S.rt={};arenaU();
  S.x=p.tx*T+3;S.y=(p.ty+1)*T+3;tpT=1.5;fl=.5;toast("Téléportation : "+p.n);save()}
 function mapPanel(p){const Z=bi(S.x/T|0,S.y/T|0);
  if(Z==7){p.innerHTML='<h3 style="font-family:monospace;color:#2cff7a">ERREUR 404</h3><p style="font-family:monospace;color:#2cff7a">carte du monde introuvable…<br>01001000 01000101 01001100 01010000</p><div class="row"><button class="btn sm" id="cl">Fermer</button></div>';ov("panel");$("cl").onclick=()=>{mode="play";ov(null)};return}
- const K=4,MH=120;p.innerHTML='<h3>Carte du monde</h3><canvas id="mm" width="'+W*K+'" height="'+MH*K+'" style="width:100%;image-rendering:pixelated;border:3px solid #e8f3e0"></canvas><p style="font-size:8px">🔴 Toi · 🌀 Téléporteur · ❗ Quêtes · 🛒 Marchand · 🏟️ Arène · ⚗️ Alchimiste · 🔨 Forge · 🔮 Magie · 🏨 Auberge · 💎 Joaillier — zones sombres : pas encore explorées</p><div class="row"><button class="btn sm" id="cl">Fermer</button></div>';
+ const K=4,MH=120;p.innerHTML=TABS("m")+'<h3>🗺️ Carte du monde</h3><canvas id="mm" width="'+W*K+'" height="'+MH*K+'" style="width:100%;image-rendering:pixelated;border:3px solid #e8f3e0"></canvas><p style="font-size:8px">🔴 Toi · 🌀 Téléporteur · ❗ Quêtes · 🛒 Marchand · 🏟️ Arène · ⚗️ Alchimiste · 🔨 Forge · 🔮 Magie · 🏨 Auberge · 💎 Joaillier — zones sombres : pas encore explorées</p><div class="row"><button class="btn sm" id="cl">Fermer</button></div>';
  const c=$("mm").getContext("2d"),CL=["#4aa84f","#e6c36a","#e8f4ff","#5a3a30","#3f5a2e","#2a2250","#7d8f6a"],TR=["#1f6b2f","#a88a3a","#9fb7c9","#2a2220","#2f5a2a","#8a6cf0","#2a5a3a"],WA=["#2f7fd1","#2f7fd1","#9fd9ff","#e0511e","#5b8a2a","#4b3fa8","#4a8fc0"],HC=["#5dbb62","#eed587","#fbfdff","#74483c","#557a3e","#3a3170","#97aa82"],IC={shop:"🛒",arena:"🏟️",alch:"⚗️",forge:"🔨",magic:"🔮",inn:"🏨",jewel:"💎"},QN=["elder","smith","fisher","mage","guard","nomad","hermit","magma","mara","prism"];
  for(let y=0;y<MH;y++)for(let x=0;x<W;x++){const b=bi(x,y),t=map[y][x];c.fillStyle=t==1?TR[b]:t==7?"#6a6a74":t==2?WA[b]:t==3?"#cfae72":t==4?"#b9402f":t==9?"#b7a47a":t==10?"#7a6a4a":t==8?HC[b]:CL[b];c.fillRect(x*K,y*K,K,K);if(!S.vis.includes(b)){c.fillStyle="rgba(5,8,20,.78)";c.fillRect(x*K,y*K,K,K)}}
  c.textAlign="center";c.textBaseline="middle";c.font="14px sans-serif";
@@ -340,10 +382,10 @@ function item(t,x,y){const b=Math.sin(tt*4+x)*1.2|0;y+=b;
  else{R(x+6,y+3,4,4,"#ffd24d");R(x+6,y+9,3,3,"#ffd24d");R(x+5,y+11,2,2,"#ffd24d")}}
 function draw(){
  const Z=mode=="title"?0:bi(S.x/T|0,S.y/T|0);
- let cx=Math.max(0,Math.min(W*T-320,S.x+5-160)),cy=Math.max(0,Math.min(H*T-240,S.y+5-120));
- if(mode=="title"){cx=(Math.sin(tt*.2)+1)/2*(W*T-320);cy=(Math.cos(tt*.17)+1)/2*(118*T-240)}
+ let cx=Math.max(0,Math.min(W*T-VW,S.x+5-VW/2)),cy=Math.max(0,Math.min(H*T-240,S.y+5-120));
+ if(mode=="title"){cx=(Math.sin(tt*.2)+1)/2*(W*T-VW);cy=(Math.cos(tt*.17)+1)/2*(118*T-240)}
  g.save();g.translate(-(cx|0),-(cy|0));
- for(let b=cy/T|0;b<Math.min(H,(cy/T|0)+17);b++)for(let a=cx/T|0;a<Math.min(W,(cx/T|0)+21);a++)tile(map[b][a],a*T,b*T,a,b);
+ for(let b=cy/T|0;b<Math.min(H,(cy/T|0)+17);b++)for(let a=cx/T|0;a<Math.min(W,(cx/T|0)+(VW/T|0)+2);a++)tile(map[b][a],a*T,b*T,a,b);
  ITM.forEach(it=>{if(!gone(it))item(it.t,it.x*T,it.y*T)});
  TP.forEach(p=>{if(p.sec){if(Z==7||((tt*3)|0)%5<2)for(let i=0;i<4;i++)R(p.x*T+((tt*50+i*5)%12|0),p.y*T+i*4,4,3,i&1?"#00ff66":"#0b3d22");return}const on=S.tp.includes(p.id);R(p.x*T+1,p.y*T+1,14,14,on?"#5b2a86":"#3a3a44");R(p.x*T+3,p.y*T+3,10,10,on?"#b05cf0":"#6a6a78");R(p.x*T+6,p.y*T+6+(on?(tt*6)%2|0:0),4,4,on?"#f2d8ff":"#9a9aa8")});
  const q=S.q;NPC.forEach(n=>{person(n.x*T+2,n.y*T,n.c,"d");const rdy=(n.id=="elder"&&(!q.mush||q.mush==1&&S.inv.mushroom>=3||q.bug==2&&q.semi==2&&!q.boss||q.boss==1&&S.dead.includes("boss")||q.boss==2&&!q.drag||q.drag==1&&S.dead.includes("drag")||allDone()&&!S.win))||(n.id=="smith"&&(!q.bug||q.bug==1&&S.bugs>=3||q.bug==2&&!q.gear||q.gear==1&&S.inv.gear>=6))||(n.id=="fisher"&&(!q.semi||q.semi==1&&S.inv.semicolon>0))||(n.id=="mage"&&(!q.cry||q.cry==1&&S.inv.crystal>=5))||(n.id=="guard"&&(!q.guard||q.guard==1&&S.tk-S.k5>=10||q.guard==2&&!q.hunt||q.hunt==1&&S.tk-S.k6>=25));
@@ -351,14 +393,14 @@ function draw(){
  E.forEach(e=>{R(e.x,e.y+9,12,3,"#0003");R(e.x,e.y+3,12,8,e.f>0?"#fff":(e.boss?BC[e.boss]:PAL[e.bm|0][0]));R(e.x+2,e.y,8,4,e.f>0?"#fff":(e.boss?BC2[e.boss]:PAL[e.bm|0][1]));R(e.x+3,e.y+4,2,2,"#111");R(e.x+7,e.y+4,2,2,"#111");if(e.boss){R(e.x-3,e.y-3,18,3,"#ffd24d");R(e.x-3,e.y-8,18,3,"#333");R(e.x-3,e.y-8,18*e.hp/e.mh,3,"#ff4f4f")}if(e.f>0)e.f-=.016});
  if(mode!="title"){if(S.gh)g.globalAlpha=.45;else if(S.iv>0&&((tt*20)|0)%2)g.globalAlpha=.4;person(S.x-1,S.y-5,"#2fbf71",S.d);g.globalAlpha=1;
   if(atk>0){const v=V[S.d],ax=S.x+5+v[0]*12-9,ay=S.y+5+v[1]*12-9;R(ax+2,ay+2,14,14,"#ffffffaa");R(ax+6,ay+6,6,6,"#fff")}}
- g.restore();if(Z==7){g.font="8px monospace";for(let i=0;i<28;i++){g.fillStyle="rgba(44,255,122,"+(.15+(i%4)*.1)+")";g.fillText("01{}</>;"[(i+(tt*6|0))%8],(i*12+7)%320,((tt*(30+i%5*12)+i*47)%280)-20)}g.fillStyle="rgba(0,40,10,.25)";g.fillRect(0,0,320,240)}if(fl>0){g.globalAlpha=Math.min(1,fl*2);R(0,0,320,240,"#fff");g.globalAlpha=1}}
+ g.restore();if(Z==7){g.font="8px monospace";for(let i=0;i<28;i++){g.fillStyle="rgba(44,255,122,"+(.15+(i%4)*.1)+")";g.fillText("01{}</>;"[(i+(tt*6|0))%8],(i*12+7)%VW,((tt*(30+i%5*12)+i*47)%280)-20)}g.fillStyle="rgba(0,40,10,.25)";g.fillRect(0,0,VW,240)}if(fl>0){g.globalAlpha=Math.min(1,fl*2);R(0,0,VW,240,"#fff");g.globalAlpha=1}}
 // ---- loop ----
 let last=performance.now();
 function loop(n){if(document.body.dataset.m!=mode)document.body.dataset.m=mode;const dt=Math.min(.05,(n-last)/1000);last=n;tt+=dt;if(mode=="play")update(dt);draw();requestAnimationFrame(loop)}
-function fit(){const w=$("wrap"),s=Math.max(.5,Math.min((w.clientWidth-6)/320,(w.clientHeight-6)/240));cv.style.width=320*s+"px";cv.style.height=240*s+"px"}
+function fit(){const w=$("wrap"),ww=(w.clientWidth||900)-6,hh=(w.clientHeight||600)-6,nv=Math.max(320,Math.min(512,Math.round(240*ww/hh/16)*16));if(nv!=VW){VW=nv;cv.width=VW}const s=Math.max(.5,Math.min(ww/VW,hh/240));cv.style.width=VW*s+"px";cv.style.height=240*s+"px"}
 addEventListener("resize",fit);fit();new ResizeObserver(fit).observe($("wrap"));
 let skipW=0;const chkW=()=>{const t=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);$("warn").classList.toggle("on",t&&innerHeight>innerWidth&&!skipW)};chkW();addEventListener("resize",chkW);$("wk").onclick=()=>{skipW=1;chkW()};addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#pad"))e.preventDefault()});
 let hadOld=0;try{hadOld=(localStorage.getItem("cforcode_adventure_save_v1")||localStorage.getItem("cforcode_adventure_save_v2"))?1:0;localStorage.removeItem("cforcode_adventure_save_v1");localStorage.removeItem("cforcode_adventure_save_v2")}catch(e){}
 world();toTitle();if(hadOld)setTimeout(()=>toast("Nouvelle version : les anciennes sauvegardes sont effacées, tout le monde recommence !"),400);requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script></body></html> 

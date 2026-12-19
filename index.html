@@ -311,7 +311,7 @@ $("dj").value=JSON.stringify(S,null,1);ov("panel");
   if(dgo)dgo.onclick=dbgGo;
   if(dj2)dj2.onclick=()=>{try{const o=JSON.parse($("dj").value),f0=fresh();if(!o||typeof o!="object"||o.v!=3)throw 0;const n={...f0,...o,inv:{...f0.inv,...o.inv},q:{...f0.q,...o.q}};["taken","dead","vis","tp"].forEach(k=>{if(!Array.isArray(n[k]))n[k]=f0[k]});start(n);toast("JSON appliqué !")}catch(e){toast("JSON invalide.")}};
   if(da)da.onclick=()=>{const q=s=>[...p.querySelectorAll(s)],n=v=>Math.max(0,Number(v)||0);
-  q("[data-p]").forEach(e=>{const k=e.dataset.p;if(k=="px")S.x=n(e.value)*T+3;else if(k=="py")S.y=n(e.value)*T+3;else if(k=="timeOfDay")S.timeOfDay=Math.max(0,Math.min(1,Number(e.value)||0));else S[k]=n(e.value)});
+  q("[data-p]").forEach(e=>{const k=e.dataset.p;if(k=="px")S.x=n(e.value)*T+3;else if(k=="py")S.y=n(e.value)*T+3;else if(k=="timeOfDay"){S.timeOfDay=Math.max(0,Math.min(1,Number(e.value)||0));S.dn=0}else S[k]=n(e.value)});
   q("[data-i]").forEach(e=>S.inv[e.dataset.i]=n(e.value));
   S.tp=q("[data-t]").filter(e=>e.checked).map(e=>e.dataset.t);S.vis=q("[data-v]").filter(e=>e.checked).map(e=>+e.dataset.v);
   q("[data-f]").forEach(e=>S[e.dataset.f]=e.checked?1:0);

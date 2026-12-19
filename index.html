@@ -305,10 +305,12 @@ function debugPanel(){if(mode!="play")return;mode="panel";inv="d";const p=$("pan
  +sec("🗺️ Monde",'<h4>Téléporteurs achetés</h4>'+["des","snow","vol","mar","mon"].map(id=>chk('data-t="'+id+'"',id,S.tp.includes(id))).join("")+'<h4>Zones visitées</h4>'+BN.map((n,i)=>chk('data-v="'+i+'"',n,S.vis.includes(i))).join("")+'<h4>Pouvoirs</h4>'+chk('data-f="ph"',"Fantôme débloqué",S.ph)+chk('data-f="gh"',"Fantôme actif",S.gh)+'<h4>Jour / Nuit</h4>'+chk('data-f="dn"',"Cycle auto",S.dn)+num('data-p="timeOfDay"',"Heure (0=jour, 1=nuit)",(S.timeOfDay||0.5).toFixed(2))+'<h4>Boss vaincus</h4>'+BUGS.filter(b=>b.boss).map(b=>chk('data-d="'+b.id+'"',b.id,S.dead.includes(b.id))).join(""))
  +sec("💾 Avancé (JSON complet)","<textarea id='dj' style='width:100%;height:140px;box-sizing:border-box;font:10px monospace;background:#0d1020;color:#e8f3e0;border:2px solid #e8f3e0'></textarea><button class='btn sm' id='dj2'>Appliquer le JSON</button>")
  +"<p style='font-size:8px;margin:8px 0'>Les actions rapides et la téléportation s’appliquent tout de suite. Pour les champs des sections repliables, clique sur « Appliquer ».</p><div class='row'><button class='btn sm' id='da'>✔ Appliquer</button><button class='btn sm' id='cl'>Fermer</button></div>";
- $("dj").value=JSON.stringify(S,null,1);ov("panel");
- $("cl").onclick=()=>{mode="play";ov(null)};$("dgo").onclick=dbgGo;
- $("dj2").onclick=()=>{try{const o=JSON.parse($("dj").value),f0=fresh();if(!o||typeof o!="object"||o.v!=3)throw 0;const n={...f0,...o,inv:{...f0.inv,...o.inv},q:{...f0.q,...o.q}};["taken","dead","vis","tp"].forEach(k=>{if(!Array.isArray(n[k]))n[k]=f0[k]});start(n);toast("JSON appliqué !")}catch(e){toast("JSON invalide.")}};
- $("da").onclick=()=>{const q=s=>[...p.querySelectorAll(s)],n=v=>Math.max(0,Number(v)||0);
+$("dj").value=JSON.stringify(S,null,1);ov("panel");
+  const da=p.querySelector("#da"),cl=p.querySelector("#cl"),dgo=p.querySelector("#dgo"),dj2=p.querySelector("#dj2");
+  if(cl)cl.onclick=()=>{mode="play";ov(null)};
+  if(dgo)dgo.onclick=dbgGo;
+  if(dj2)dj2.onclick=()=>{try{const o=JSON.parse($("dj").value),f0=fresh();if(!o||typeof o!="object"||o.v!=3)throw 0;const n={...f0,...o,inv:{...f0.inv,...o.inv},q:{...f0.q,...o.q}};["taken","dead","vis","tp"].forEach(k=>{if(!Array.isArray(n[k]))n[k]=f0[k]});start(n);toast("JSON appliqué !")}catch(e){toast("JSON invalide.")}};
+  if(da)da.onclick=()=>{const q=s=>[...p.querySelectorAll(s)],n=v=>Math.max(0,Number(v)||0);
   q("[data-p]").forEach(e=>{const k=e.dataset.p;if(k=="px")S.x=n(e.value)*T+3;else if(k=="py")S.y=n(e.value)*T+3;else if(k=="timeOfDay")S.timeOfDay=Math.max(0,Math.min(1,Number(e.value)||0));else S[k]=n(e.value)});
   q("[data-i]").forEach(e=>S.inv[e.dataset.i]=n(e.value));
   S.tp=q("[data-t]").filter(e=>e.checked).map(e=>e.dataset.t);S.vis=q("[data-v]").filter(e=>e.checked).map(e=>+e.dataset.v);
